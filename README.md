@@ -1,5 +1,7 @@
 # zingg-agentic-entity-resolution
 
+Repository: https://github.com/zinggAI/zingg-agentic-entity-resolution
+
 Agentic entity resolution with [Zingg](https://github.com/zinggAI/zingg) for AI coding agents. One skill, packaged for Claude Code, Codex, Gemini CLI, Grok and other agents that read `SKILL.md` or `AGENTS.md`.
 
 Point your agent at a data source and ask for the duplicates. The source can be a file (CSV, TSV, Parquet, Avro, JSON), cloud storage (S3, GCS, Azure, Fabric), a database (PostgreSQL, MySQL, SQL Server, Oracle and other JDBC databases), a warehouse (Snowflake, BigQuery, Databricks, Exasol) or MongoDB. The agent connects to it, profiles the data, writes the Zingg config, labels training pairs, trains, matches, and reports the duplicate clusters.
@@ -8,23 +10,25 @@ Useful for: deduplicating a customer or contact table or export, record linkage,
 
 ## Watch the demo
 
-[Zingg agentic entity resolution on YouTube](https://www.youtube.com/watch?v=aGpHjPcFfHw)
+[![Zingg agentic entity resolution demo on YouTube](https://img.youtube.com/vi/aGpHjPcFfHw/hqdefault.jpg)](https://www.youtube.com/watch?v=aGpHjPcFfHw)
+
+Video: https://www.youtube.com/watch?v=aGpHjPcFfHw
 
 ## What it does
 
 1. Sets up the Zingg Docker image.
 2. Connects the source with the Zingg pipe for that format, including driver JARs and credentials from the environment.
 3. Profiles the data with read-only access (blank rates, formats, common values, parse problems).
-4. Writes `config.json` with a match type per column and performance settings sized to your machine and data.
+4. Writes `config.json`, starting from Zingg's own example config (the `examples/` folder of [zinggAI/zingg](https://github.com/zinggAI/zingg), also shipped in the Docker image), with a match type per column and performance settings chosen from the docs.
 5. Runs `findTrainingData` and `label`, driving the interactive labeller through a named pipe so you can watch it in a terminal.
 6. Runs `train` and `match` on all rows.
 7. Writes `REPORT.md`: cluster counts, example clusters, the largest cluster, label counts, phase timings, final config with credentials redacted.
 
-The source is read, never changed. Results go to a local CSV by default, and the agent writes to a remote table or bucket only after you confirm the exact target. Every setting is logged with its reason in `DECISIONS.md`.
+The source is read, never changed. The agent asks which output format and destination you want (CSV, Parquet, a table, a bucket) and writes to a remote target only after you confirm it. Every setting is logged with its reason in `DECISIONS.md`.
 
 ## Supported sources
 
-The skill follows Zingg's own connector docs for [files](https://docs.zingg.ai/zingg/connect-your-data/connect-file-formats), [cloud storage](https://docs.zingg.ai/zingg/connect-your-data/connect-cloud-storage), [relational databases](https://docs.zingg.ai/zingg/connect-your-data/connect-relational-databases), [cloud warehouses](https://docs.zingg.ai/zingg/connect-your-data/connect-cloud-warehouses) and [NoSQL databases](https://docs.zingg.ai/zingg/connect-your-data/connect-nosql-databases). The per-source details are in [references/source-pipes.md](skills/zingg-agentic-entity-resolution/references/source-pipes.md).
+The skill follows Zingg's own connector docs for [files](https://docs.zingg.ai/zingg/connect-your-data/connect-file-formats), [cloud storage](https://docs.zingg.ai/zingg/connect-your-data/connect-cloud-storage), [relational databases](https://docs.zingg.ai/zingg/connect-your-data/connect-relational-databases), [cloud warehouses](https://docs.zingg.ai/zingg/connect-your-data/connect-cloud-warehouses) and [NoSQL databases](https://docs.zingg.ai/zingg/connect-your-data/connect-nosql-databases). Nothing from those pages is copied into this repo: the agent reads the pipe and prerequisites for your source from them at run time.
 
 Sources Zingg does not read directly (Google Sheets, REST APIs, SaaS apps, Excel) need an unchanged export to CSV or Parquet first.
 
@@ -84,7 +88,7 @@ The agent confirms the source, the entity type and the match rules with you, the
 ## Repo layout
 
 ```
-skills/zingg-agentic-entity-resolution/   the skill (SKILL.md, config template, per-source pipes)
+skills/zingg-agentic-entity-resolution/   the skill (SKILL.md only; configs and docs are referenced from Zingg)
 .claude-plugin/                           Claude Code plugin and marketplace manifests
 gemini-extension.json, GEMINI.md          Gemini CLI extension and context file
 AGENTS.md                                 pointer for Codex, Grok, Cursor and other AGENTS.md agents
