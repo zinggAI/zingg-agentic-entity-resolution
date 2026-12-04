@@ -32,7 +32,7 @@ Make a fresh run folder (e.g. `zingg_run/`) holding `config.json`, `logs/`, `mod
 3. **Profile with read-only access.** Report: row count, column names and types, blank rate per column, formats of date columns, most common values of name columns, near-empty rows, parse problems (quotes, ragged rows). For files use `head`, `awk`, `sort | uniq -c` (`gzcat` on macOS, `zcat` on Linux). For databases use read-only queries (`SELECT count(*)`, `GROUP BY`, `LIMIT`) through the user's own client. If there is no client, ask for a small sample export and say the profile comes from the sample. Do not save a profiling script and do not clean the data.
 4. **Write `config.json` from Zingg's own example.** Do not write one from scratch. Copy the closest example out of the image, then edit it:
    `docker run --rm --entrypoint cat zingg/zingg:<version> /zingg-<version>/examples/<example>/config.json > config.json`
-   Use `ls /zingg-<version>/examples` in the image to pick (people records: `febrl` or `febrl120k`; products: `amazon-google`). Then set `fieldDefinition`, the `data` pipe, the `output` pipe, `modelId`, `zinggDir` and the performance settings from the docs: [field definition and match types](https://docs.zingg.ai/zingg/zingg-concepts/zingg-configuration/field-definition/match-types), [configure Zingg](https://docs.zingg.ai/zingg/running-zingg/configure-zingg). The example's paths point inside the image, so change them to `/work/...`.
+   Use `ls /zingg-<version>/examples` in the image to pick (people records: `febrl` or `febrl120k`; products: `amazon-google`). Then set `fieldDefinition`, the `data` pipe, the `output` pipe, `modelId`, `zinggDir` and the performance settings from the docs: [field definition and match types](https://docs.zingg.ai/zingg/zingg-concepts/zingg-configuration/field-definition/match-types), [configure Zingg](https://docs.zingg.ai/zingg/running-zingg/configure-zingg). The example's paths point inside the image, so change them to `/work/...`. Set `header` to match your file (the examples use `false`; check the file's first line).
 5. **Log each choice** (source, output format, every match type, partitions, sample size) in `DECISIONS.md` with the reason and the docs page it came from. Leave credentials out.
 6. **findTrainingData, then label, repeated.** See Labelling.
 7. **train**, then **match** on all rows.
@@ -69,7 +69,8 @@ docker run -i --rm -v "$PWD":/work zingg/zingg:<version> ./scripts/zingg.sh --ph
 Add the same `-e`, `-v` and `--properties-file` options you use for the other phases. Run that where the user can watch it: a visible terminal tab if your tool has one (give the user its link before the first pair), otherwise tell them to run `tail -f logs/label_1.log`. Read each pair from the log, judge it by the match rules, and answer with `echo <code> > logs/labelin`, using the codes the labeller prompt prints (see [Label training pairs](https://docs.zingg.ai/zingg/running-zingg/create-training-data/label-training-pairs)).
 
 * A first findTrainingData round often returns no real matches, because there is no model yet. Label what you get, run findTrainingData again with the same settings, then label again.
-* Aim for the number of matching pairs the docs recommend; stop earlier if the user says so, and say it was fewer.
+* After each answer, poll the log until the `Current labelling round` counter goes up, then read the new pair (macOS has no `timeout`; use a `for i in $(seq 1 60)` loop with `sleep 1`).
+* Aim for the number of matching pairs the docs recommend. Stop earlier only if the user says so, and state the count you stopped at in the report: too few matches under-trains the model and shows up as over-merged clusters.
 * A name shared with differing date of birth, id number and address is "no match". Name agreement alone never carries a match.
 * Do not label two rows a match just because one strong field agrees (same national id, same email) while other identity fields clearly differ. That teaches Zingg to over-merge and produces large clusters.
 * Do not use row id values to decide a label unless the user says they are meaningful.
@@ -78,14 +79,14 @@ Add the same `-e`, `-v` and `--properties-file` options you use for the other ph
 
 ## Report
 
-Write `REPORT.md` and show it in chat. Count with read-only commands on the output (for a local CSV: `output/*.csv`; Zingg appends the `z_cluster`, `z_minScore` and `z_maxScore` columns). For another output format, read it back the way that format allows:
+Write `REPORT.md` and show it in chat. Count with read-only commands on the output (for a local CSV: `output/*.csv`; Zingg adds `z_minScore`, `z_maxScore` and `z_cluster` as the first columns and writes one file per partition, each with its own header row). For another output format, read it back the way that format allows:
 
 * rows in, clusters, clusters with 2 or more records, records inside those clusters, cluster-size distribution
 * 5 example clusters and the largest cluster, shown as rows
 * label counts (match / no match / not sure)
 * the output format and location, time per phase, the final config with credentials redacted, and every change made during the run
 
-Review the largest cluster by eye. If it joins people or companies who clearly differ, say it looks over-merged and name the likely cause (labels, a field type, a missing `NULL_OR_BLANK`). Offer more label rounds and a retrain rather than hiding it.
+Review the largest cluster by eye; a `z_minScore` near 0 in a cluster marks a weak link, so check those first. If it joins people or companies who clearly differ, say it looks over-merged and name the likely cause (labels, a field type, a missing `NULL_OR_BLANK`). Offer more label rounds and a retrain rather than hiding it.
 
 ## Rules
 
