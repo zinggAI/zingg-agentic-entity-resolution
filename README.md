@@ -35,7 +35,7 @@ Sources Zingg does not read directly (Google Sheets, REST APIs, SaaS apps, Excel
 ## Requirements
 
 * An AI coding agent that can run shell commands (see Install)
-* Docker, with the `zingg/zingg` image (the skill uses the newest version tag)
+* Docker installed and running. The agent pulls the Zingg image itself.
 * For databases, warehouses and cloud storage: network access and credentials. Use a read-only user where you can, and set secrets as environment variables. Never paste them into chat.
 
 ## Install
