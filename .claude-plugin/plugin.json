@@ -1,0 +1,22 @@
+{
+  "name": "zingg-agentic-entity-resolution",
+  "description": "Agentic entity resolution with open-source Zingg: dedupe and link records in a single CSV, TSV or Parquet file, end to end in Docker. Works with Claude Code, Codex, Gemini CLI, Grok and other SKILL.md / AGENTS.md agents.",
+  "version": "0.1.0",
+  "author": { "name": "Zingg" },
+  "license": "AGPL-3.0-only",
+  "keywords": [
+    "zingg",
+    "entity-resolution",
+    "deduplication",
+    "record-linkage",
+    "fuzzy-matching",
+    "master-data",
+    "identity-resolution",
+    "data-quality",
+    "agent-skills",
+    "claude-code",
+    "codex",
+    "gemini-cli",
+    "grok"
+  ]
+}

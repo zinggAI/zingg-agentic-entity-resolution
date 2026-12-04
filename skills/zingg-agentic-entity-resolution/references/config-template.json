@@ -1,0 +1,31 @@
+{
+  "fieldDefinition": [
+    {"fieldName": "<id column>",    "matchType": "DONT_USE",              "fields": "<id column>",    "dataType": "string"},
+    {"fieldName": "<text column>",  "matchType": "FUZZY,NULL_OR_BLANK",   "fields": "<text column>",  "dataType": "string"},
+    {"fieldName": "<number column>","matchType": "NUMERIC,NULL_OR_BLANK", "fields": "<number column>","dataType": "string"}
+  ],
+  "data": [{
+    "name": "<source name>",
+    "format": "csv",
+    "props": {
+      "location": "/work/data/<file>",
+      "delimiter": ",",
+      "header": "true"
+    },
+    "schema": "<col1> string, <col2> string, <col3> string"
+  }],
+  "output": [{
+    "name": "<output name>",
+    "format": "csv",
+    "props": {
+      "location": "/work/output",
+      "delimiter": ",",
+      "header": "true"
+    }
+  }],
+  "modelId": "100",
+  "zinggDir": "/work/models",
+  "numPartitions": 160,
+  "labelDataSampleSize": 0.1,
+  "collectMetrics": false
+}

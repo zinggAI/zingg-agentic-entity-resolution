@@ -1,0 +1,6 @@
+{
+  "name": "zingg-agentic-entity-resolution",
+  "version": "0.1.0",
+  "description": "Agentic entity resolution with open-source Zingg: dedupe and link records in a single CSV, TSV or Parquet file, end to end in Docker.",
+  "contextFileName": "GEMINI.md"
+}
