@@ -2,25 +2,37 @@
 
 Agentic entity resolution with [Zingg](https://github.com/zinggAI/zingg) for AI coding agents. One skill, packaged for Claude Code, Codex, Gemini CLI, Grok and other agents that read `SKILL.md` or `AGENTS.md`.
 
-Give your agent a CSV, TSV or Parquet file of customers, contacts, people, companies or products. It profiles the data, writes the Zingg config, labels training pairs, trains, matches, and reports the duplicate clusters.
+Point your agent at a data source and ask for the duplicates. The source can be a file (CSV, TSV, Parquet, Avro, JSON), cloud storage (S3, GCS, Azure, Fabric), a database (PostgreSQL, MySQL, SQL Server, Oracle and other JDBC databases), a warehouse (Snowflake, BigQuery, Databricks, Exasol) or MongoDB. The agent connects to it, profiles the data, writes the Zingg config, labels training pairs, trains, matches, and reports the duplicate clusters.
 
-Useful for: deduplicating a customer or contact export, record linkage, fuzzy matching, master data cleanup, identity resolution.
+Useful for: deduplicating a customer or contact table or export, record linkage, fuzzy matching, master data cleanup, identity resolution.
+
+## Watch the demo
+
+[Zingg agentic entity resolution on YouTube](https://www.youtube.com/watch?v=aGpHjPcFfHw)
 
 ## What it does
 
 1. Sets up the Zingg Docker image.
-2. Profiles the file with read-only commands (blank rates, formats, common values, parse problems).
-3. Writes `config.json` with a match type per column and performance settings sized to your machine and file.
-4. Runs `findTrainingData` and `label`, driving the interactive labeller through a named pipe so you can watch it in a terminal.
-5. Runs `train` and `match` on all rows.
-6. Writes `REPORT.md`: cluster counts, example clusters, the largest cluster, label counts, phase timings, final config.
+2. Connects the source with the Zingg pipe for that format, including driver JARs and credentials from the environment.
+3. Profiles the data with read-only access (blank rates, formats, common values, parse problems).
+4. Writes `config.json` with a match type per column and performance settings sized to your machine and data.
+5. Runs `findTrainingData` and `label`, driving the interactive labeller through a named pipe so you can watch it in a terminal.
+6. Runs `train` and `match` on all rows.
+7. Writes `REPORT.md`: cluster counts, example clusters, the largest cluster, label counts, phase timings, final config with credentials redacted.
 
-The source file is never edited. Every setting is logged with its reason in `DECISIONS.md`.
+The source is read, never changed. Results go to a local CSV by default, and the agent writes to a remote table or bucket only after you confirm the exact target. Every setting is logged with its reason in `DECISIONS.md`.
+
+## Supported sources
+
+The skill follows Zingg's own connector docs for [files](https://docs.zingg.ai/zingg/connect-your-data/connect-file-formats), [cloud storage](https://docs.zingg.ai/zingg/connect-your-data/connect-cloud-storage), [relational databases](https://docs.zingg.ai/zingg/connect-your-data/connect-relational-databases), [cloud warehouses](https://docs.zingg.ai/zingg/connect-your-data/connect-cloud-warehouses) and [NoSQL databases](https://docs.zingg.ai/zingg/connect-your-data/connect-nosql-databases). The per-source details are in [references/source-pipes.md](skills/zingg-agentic-entity-resolution/references/source-pipes.md).
+
+Sources Zingg does not read directly (Google Sheets, REST APIs, SaaS apps, Excel) need an unchanged export to CSV or Parquet first.
 
 ## Requirements
 
 * An AI coding agent that can run shell commands (see Install)
 * Docker, with the `zingg/zingg` image (the skill uses the newest version tag)
+* For databases, warehouses and cloud storage: network access and credentials. Use a read-only user where you can, and set secrets as environment variables. Never paste them into chat.
 
 ## Install
 
@@ -65,12 +77,14 @@ Ask your agent something like:
 
 > Find duplicate customers in `~/data/customers.csv` with Zingg.
 
-The agent confirms the entity type and match rules with you, then runs the steps above in a new run folder.
+> Dedupe the `customers` table in our Postgres database with Zingg. The password is in `$DB_PASSWORD`.
+
+The agent confirms the source, the entity type and the match rules with you, then runs the steps above in a new run folder.
 
 ## Repo layout
 
 ```
-skills/zingg-agentic-entity-resolution/   the skill (SKILL.md + config template)
+skills/zingg-agentic-entity-resolution/   the skill (SKILL.md, config template, per-source pipes)
 .claude-plugin/                           Claude Code plugin and marketplace manifests
 gemini-extension.json, GEMINI.md          Gemini CLI extension and context file
 AGENTS.md                                 pointer for Codex, Grok, Cursor and other AGENTS.md agents
@@ -80,9 +94,10 @@ LICENSE                                   AGPL-3.0
 ## Known limits
 
 * Zingg Community edition only.
-* One input file per run. Multi-source linking is out of scope.
+* One input source per run. Linking across two datasets is out of scope.
+* Only a local CSV has been run end to end. The other sources follow Zingg's docs and are untested, and a few doc pages are incomplete (Azure Blob, Redshift, XLSX). The skill says so and reports errors instead of guessing.
+* Only Claude Code has been tested as the agent. Other agents are packaged to the formats in their docs but not yet run end to end.
 * Quality depends on the labels. Aim for 30-40 matching pairs, and review the largest cluster for over-merging.
-* Only Claude Code has been tested so far. Other agents are packaged to the formats in their docs but not yet run end to end.
 
 ## License
 
