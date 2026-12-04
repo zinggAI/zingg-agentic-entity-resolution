@@ -1,7 +1,7 @@
 {
   "name": "zingg-agentic-entity-resolution",
   "description": "Agentic entity resolution with open-source Zingg: dedupe records from files, cloud storage, databases and warehouses, end to end in Docker. Works with Claude Code, Codex, Gemini CLI, Grok and other SKILL.md / AGENTS.md agents.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": { "name": "Zingg" },
   "license": "AGPL-3.0-only",
   "homepage": "https://github.com/zinggAI/zingg-agentic-entity-resolution",

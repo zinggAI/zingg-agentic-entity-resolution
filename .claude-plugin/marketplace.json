@@ -7,7 +7,7 @@
       "name": "zingg-agentic-entity-resolution",
       "source": "./",
       "description": "Agentic entity resolution with open-source Zingg: dedupe records from files, cloud storage, databases and warehouses, end to end in Docker.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "license": "AGPL-3.0-only",
       "keywords": ["zingg", "entity-resolution", "deduplication", "record-linkage", "agent-skills"]
     }
