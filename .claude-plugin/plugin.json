@@ -4,6 +4,8 @@
   "version": "0.1.0",
   "author": { "name": "Zingg" },
   "license": "AGPL-3.0-only",
+  "homepage": "https://github.com/zinggAI/zingg-agentic-entity-resolution",
+  "repository": "https://github.com/zinggAI/zingg-agentic-entity-resolution",
   "keywords": [
     "zingg",
     "entity-resolution",

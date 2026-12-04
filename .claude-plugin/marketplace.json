@@ -1,6 +1,7 @@
 {
   "name": "zingg-agentic-entity-resolution",
   "owner": { "name": "Zingg" },
+  "metadata": { "description": "Agentic entity resolution with open-source Zingg for AI coding agents." },
   "plugins": [
     {
       "name": "zingg-agentic-entity-resolution",
