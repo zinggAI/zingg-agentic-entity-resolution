@@ -42,6 +42,29 @@ Sources Zingg does not read directly (Google Sheets, REST APIs, SaaS apps) need 
 
 The skill itself is the folder `skills/zingg-agentic-entity-resolution/`. Every agent below reads the same `SKILL.md`. Paths come from each tool's current docs and may change, so check them if an install does not show up.
 
+### Quick install
+
+One command installs the skill for every supported agent it finds on your machine (Claude Code, Codex, Gemini CLI, Grok):
+
+```
+curl -fsSL https://github.com/zinggAI/zingg-agentic-entity-resolution/releases/latest/download/install.sh | sh
+```
+
+Add options after `sh -s --`, for example `curl -fsSL https://github.com/zinggAI/zingg-agentic-entity-resolution/releases/latest/download/install.sh | sh -s -- --agent codex --project`. `--agent` takes `claude`, `codex`, `gemini` or `grok` (comma-separated), `--project` installs into the current folder instead of your home folder, and `--version v0.1.1` pins a release. The installer checks the download against `SHA256SUMS`.
+
+### Downloads
+
+Every [release](https://github.com/zinggAI/zingg-agentic-entity-resolution/releases) has these files. The links below always point to the latest one.
+
+| File | Use it for |
+|---|---|
+| [`zingg-agentic-entity-resolution.zip`](https://github.com/zinggAI/zingg-agentic-entity-resolution/releases/latest/download/zingg-agentic-entity-resolution.zip) | The skill folder. Upload it to claude.ai or Claude Desktop, or unzip it into any agent's skills folder. |
+| [`zingg-agentic-entity-resolution-project.zip`](https://github.com/zinggAI/zingg-agentic-entity-resolution/releases/latest/download/zingg-agentic-entity-resolution-project.zip) | `AGENTS.md` and `skills/`. Unzip at the root of a project for Codex, Cursor, Grok and other `AGENTS.md` agents. |
+| [`SKILL.md`](https://github.com/zinggAI/zingg-agentic-entity-resolution/releases/latest/download/SKILL.md) | The instructions on their own, to paste into an agent without skill support. |
+| [`install.sh`](https://github.com/zinggAI/zingg-agentic-entity-resolution/releases/latest/download/install.sh) | The quick installer above. |
+| [`SHA256SUMS`](https://github.com/zinggAI/zingg-agentic-entity-resolution/releases/latest/download/SHA256SUMS) | Checksums for all files. |
+| `darwin.` / `linux.` / `win32.zingg-agentic-entity-resolution.zip` | The Gemini CLI extension. `gemini extensions install` picks these up itself. |
+
 ### Claude Code
 
 ```
@@ -49,7 +72,11 @@ The skill itself is the folder `skills/zingg-agentic-entity-resolution/`. Every 
 /plugin install zingg-agentic-entity-resolution
 ```
 
-Or copy the skill folder into `~/.claude/skills/`.
+To pin a release, add the tag: `/plugin marketplace add zinggAI/zingg-agentic-entity-resolution@v0.1.1`. Or copy the skill folder into `~/.claude/skills/`.
+
+### claude.ai and Claude Desktop
+
+Download [`zingg-agentic-entity-resolution.zip`](https://github.com/zinggAI/zingg-agentic-entity-resolution/releases/latest/download/zingg-agentic-entity-resolution.zip) and upload it under Settings > Capabilities > Skills. The skill runs Docker, so it needs an environment where Claude can run shell commands.
 
 ### Codex
 
@@ -92,8 +119,19 @@ skills/zingg-agentic-entity-resolution/   the skill (SKILL.md only; configs and 
 .claude-plugin/                           Claude Code plugin and marketplace manifests
 gemini-extension.json, GEMINI.md          Gemini CLI extension and context file
 AGENTS.md                                 pointer for Codex, Grok, Cursor and other AGENTS.md agents
+install.sh                                one-line installer (also attached to each release)
+scripts/build-release.sh                  builds the release downloads into dist/
+.github/workflows/release.yml             attaches the downloads to a release when a v* tag is pushed
 LICENSE                                   AGPL-3.0
 ```
+
+## Releasing
+
+1. Bump `version` in `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` and `gemini-extension.json`.
+2. Optionally create the release by hand with your notes (`gh release create v0.1.2 --notes-file ...`).
+3. Push the tag: `git tag v0.1.2 && git push origin v0.1.2`.
+
+The [Release workflow](.github/workflows/release.yml) runs `scripts/build-release.sh`, which fails if a manifest version does not match the tag, and attaches the downloads to the release (creating it with generated notes if it does not exist). To add downloads to an older release, run the workflow by hand with its tag. To build locally: `scripts/build-release.sh 0.1.2`, output in `dist/`.
 
 ## Known limits
 

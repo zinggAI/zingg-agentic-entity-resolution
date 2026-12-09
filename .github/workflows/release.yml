@@ -1,0 +1,42 @@
+name: Release
+
+# Push a tag like v0.1.2 to build the downloads and attach them to the release.
+# If the release already exists (for example, written by hand with notes),
+# the files are added to it; otherwise the release is created.
+# Run it by hand with a tag to add downloads to an existing release.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to build, e.g. v0.1.1
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      # Scripts come from the workflow's ref; release content from the tag.
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+          path: release-src
+
+      - name: Build downloads
+        run: scripts/build-release.sh "$TAG" release-src
+
+      - name: Create or update the release
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* --verify-tag --generate-notes
+          fi
