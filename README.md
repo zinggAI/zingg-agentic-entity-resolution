@@ -30,7 +30,7 @@ The source is read, never changed. The agent asks which output format and destin
 
 The skill follows Zingg's own connector docs for [files](https://docs.zingg.ai/zingg/connect-your-data/connect-file-formats), [cloud storage](https://docs.zingg.ai/zingg/connect-your-data/connect-cloud-storage), [relational databases](https://docs.zingg.ai/zingg/connect-your-data/connect-relational-databases), [cloud warehouses](https://docs.zingg.ai/zingg/connect-your-data/connect-cloud-warehouses) and [NoSQL databases](https://docs.zingg.ai/zingg/connect-your-data/connect-nosql-databases). Nothing from those pages is copied into this repo: the agent reads the pipe and prerequisites for your source from them at run time.
 
-Sources Zingg does not read directly (Google Sheets, REST APIs, SaaS apps, Excel) need an unchanged export to CSV or Parquet first.
+Sources Zingg does not read directly (Google Sheets, REST APIs, SaaS apps) need an unchanged export to CSV or Parquet first.
 
 ## Requirements
 
