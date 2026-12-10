@@ -8,6 +8,8 @@ Point your agent at a data source and ask for the duplicates. The source can be 
 
 Useful for: deduplicating a customer or contact table or export, record linkage, fuzzy matching, master data cleanup, identity resolution.
 
+Docs: [Agentic Entity Resolution](https://docs.zingg.ai/zingg/running-zingg/agentic-entity-resolution) in the Zingg documentation.
+
 ## Watch the demo
 
 [![Zingg agentic entity resolution demo on YouTube](https://img.youtube.com/vi/aGpHjPcFfHw/hqdefault.jpg)](https://www.youtube.com/watch?v=aGpHjPcFfHw)
@@ -37,6 +39,7 @@ Sources Zingg does not read directly (Google Sheets, REST APIs, SaaS apps) need 
 * An AI coding agent that can run shell commands (see Install)
 * Docker installed and running. The agent pulls the Zingg image itself.
 * For databases, warehouses and cloud storage: network access and credentials. Use a read-only user where you can, and set secrets as environment variables. Never paste them into chat.
+* Zingg runs on your machine, but the agent's model sees some of your records: common values while profiling, every pair while labelling, and example clusters in the report. They go to whoever hosts that model. For sensitive data, use a sample or masked copy, or a model deployment you are allowed to send that data to.
 
 ## Install
 
@@ -139,7 +142,7 @@ The [Release workflow](.github/workflows/release.yml) runs `scripts/build-releas
 * One input source per run. Linking across two datasets is out of scope.
 * Only a local CSV has been run end to end. The other sources follow Zingg's docs and are untested, and a few doc pages are incomplete (Azure Blob, Redshift, XLSX). The skill says so and reports errors instead of guessing.
 * Only Claude Code has been tested as the agent. Other agents are packaged to the formats in their docs but not yet run end to end.
-* Quality depends on the labels. Aim for 30-40 matching pairs, and review the largest cluster for over-merging.
+* Quality depends on the labels, and the agent labels the pairs itself from your match rules, not a person. Aim for 30-40 matching pairs, spot-check a sample of the agent's labels in `logs/`, and review the largest cluster for over-merging before you use the results.
 
 ## License
 

@@ -20,6 +20,8 @@ Ask for or confirm, in one message:
 * **Entity:** what a row is (person, company, product), which columns identify it, and any match rules ("same person if..."). If the user gave rules, use them for every label. If not, propose short rules and continue.
 * **Output:** which format they want the results in (for example CSV, Parquet, JSON, Avro, or a table in a database, warehouse or bucket) and where it should go. Do not pick for them. If they have no preference, suggest a local CSV and say that is what you will use.
 
+In the same message, tell the user that Zingg runs locally but you, the model, will read some records: common values while profiling, every pair while labelling, and example clusters in the report. If the data is sensitive, offer to work on a sample or masked copy instead.
+
 If the user forbids reading Zingg source code, learn only from docs.zingg.ai and the GitHub README.
 
 ## Workflow
@@ -74,7 +76,7 @@ Add the same `-e`, `-v` and `--properties-file` options you use for the other ph
 * A name shared with differing date of birth, id number and address is "no match". Name agreement alone never carries a match.
 * Do not label two rows a match just because one strong field agrees (same national id, same email) while other identity fields clearly differ. That teaches Zingg to over-merge and produces large clusters.
 * Do not use row id values to decide a label unless the user says they are meaningful.
-* Labelled pairs show real records. For a database or warehouse source, remind the user that the pairs are visible in the terminal and logs.
+* Labelled pairs show real records. They are sent to you, the model, and are visible in the terminal and logs. For a database or warehouse source, remind the user of both.
 * Stop only your own container (`docker stop <id>`), never every running container.
 
 ## Report
@@ -83,7 +85,7 @@ Write `REPORT.md` and show it in chat. Count with read-only commands on the outp
 
 * rows in, clusters, clusters with 2 or more records, records inside those clusters, cluster-size distribution
 * 5 example clusters and the largest cluster, shown as rows
-* label counts (match / no match / not sure)
+* label counts (match / no match / not sure), with a note that you labelled the pairs yourself and the user should spot-check a sample in `logs/` before using the results
 * the output format and location, time per phase, the final config with credentials redacted, and every change made during the run
 
 Review the largest cluster by eye; a `z_minScore` near 0 in a cluster marks a weak link, so check those first. If it joins people or companies who clearly differ, say it looks over-merged and name the likely cause (labels, a field type, a missing `NULL_OR_BLANK`). Offer more label rounds and a retrain rather than hiding it.
